@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI消息平台 · 管理系统</title>
+<style>
+:root{--pri:#1e40af;--pri-l:#dbeafe;--bg:#f1f5f9;--card:#fff;--txt:#0f172a;--tx2:#475569;--tx3:#94a3b8;--bd:#e2e8f0;--gn:#059669;--gn-l:#d1fae5;--rd:#dc2626;--rd-l:#fee2e2;--or:#ea580c;--or-l:#fff7ed;--pu:#7c3aed;--pu-l:#ede9fe;--sw:220px;--r:10px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--txt);display:flex;min-height:100vh}
+a{color:var(--pri);text-decoration:none}
+/* SIDEBAR */
+.sb{width:var(--sw);background:#0f172a;color:#fff;position:fixed;top:0;left:0;bottom:0;z-index:100;display:flex;flex-direction:column;overflow-y:auto}
+.sb-logo{padding:20px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-logo h1{font-size:16px;font-weight:800;letter-spacing:1px}
+.sb-logo .sub{font-size:10px;color:#64748b;margin-top:4px}
+.sb-nav{flex:1;padding:8px 0}
+.sb-nav a{display:flex;align-items:center;gap:10px;padding:10px 20px;color:#94a3b8;font-size:13px;font-weight:500;border-left:3px solid transparent;transition:.15s;cursor:pointer}
+.sb-nav a:hover,.sb-nav a.active{color:#e2e8f0;background:rgba(255,255,255,.04)}
+.sb-nav a.active{color:#60a5fa;background:rgba(37,99,235,.15);border-left-color:#3b82f6}
+.sb-nav a .ico{font-size:16px;width:20px;text-align:center}
+.sb-foot{padding:14px 20px;font-size:10px;color:#475569;border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:space-between}
+.sb-foot a{color:#64748b;cursor:pointer;font-size:10px}
+/* MAIN */
+.main{margin-left:var(--sw);flex:1;min-width:0}
+.tb{background:var(--card);border-bottom:1px solid var(--bd);padding:14px 28px;position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center}
+.tb h2{font-size:16px;font-weight:700}
+.tb .user{font-size:12px;color:var(--tx2);cursor:pointer}
+.content{max-width:1300px;margin:0 auto;padding:24px 32px}
+/* PAGE */
+.page{display:none}
+.page.active{display:block}
+/* CARDS */
+.c{background:var(--card);border-radius:var(--r);border:1px solid var(--bd);padding:20px 24px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.c h3{font-size:15px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.c h3 .ch{display:flex;align-items:center;gap:8px}
+.cg{display:grid;gap:20px}
+.cg2{grid-template-columns:1fr 1fr}
+.cg3{grid-template-columns:repeat(3,1fr)}
+.cg4{grid-template-columns:repeat(4,1fr)}
+/* STAT CARDS */
+.sc{border-radius:var(--r);border:1px solid var(--bd);padding:18px 22px;text-align:center;background:var(--card)}
+.sc .n{font-size:28px;font-weight:900}
+.sc .n.bl{color:var(--pri)}.sc .n.gn{color:var(--gn)}.sc .n.or{color:var(--or)}.sc .n.pu{color:var(--pu)}.sc .n.rd{color:var(--rd)}
+.sc .l{font-size:12px;color:var(--tx2);margin-top:2px}
+/* TABLE */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{background:#f8fafc;padding:9px 12px;text-align:left;font-weight:700;font-size:11px;color:var(--tx2);text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--bd);white-space:nowrap}
+tbody td{padding:9px 12px;border-bottom:1px solid var(--bd);vertical-align:top}
+tbody tr:hover{background:#f8fafc}
+/* BADGES */
+.b{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.b.b1{background:var(--pri-l);color:var(--pri)}
+.b.b2{background:var(--gn-l);color:var(--gn)}
+.b.b3{background:var(--or-l);color:var(--or)}
+.b.b4{background:var(--pu-l);color:var(--pu)}
+.b.b5{background:var(--rd-l);color:var(--rd)}
+/* FORM */
+.fg{margin-bottom:12px}
+.fg label{display:block;font-size:12px;font-weight:600;color:var(--tx2);margin-bottom:4px}
+.fi{width:100%;padding:8px 12px;border:1.5px solid var(--bd);border-radius:6px;font-size:13px;outline:none;font-family:inherit}
+.fi:focus{border-color:var(--pri)}
+textarea.fi{resize:vertical;min-height:60px}
+select.fi{appearance:auto}
+.fr{display:flex;gap:12px}
+.fr .fg{flex:1}
+.fc{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid transparent;transition:.15s;font-family:inherit}
+.btn-pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+.btn-pri:hover{background:#1e3a8a}
+.btn-out{background:#fff;color:var(--pri);border-color:var(--pri)}
+.btn-out:hover{background:var(--pri-l)}
+.btn-ghost{background:transparent;color:var(--tx2);border-color:var(--bd)}
+.btn-ghost:hover{background:#f8fafc}
+.btn-sm{padding:4px 10px;font-size:11px;border-radius:4px}
+.btn-danger{color:var(--rd);border-color:var(--rd)}
+.btn-danger:hover{background:var(--rd-l)}
+.btn-gn{background:var(--gn);color:#fff;border-color:var(--gn)}
+/* MODAL */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:500;align-items:center;justify-content:center}
+.modal.show{display:flex}
+.modal-box{background:#fff;border-radius:12px;width:90%;max-width:640px;max-height:80vh;overflow-y:auto;padding:24px}
+.modal-box h3{font-size:16px;font-weight:700;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center}
+.modal-close{background:none;border:none;font-size:22px;color:var(--tx3);cursor:pointer}
+/* TOAST */
+.toast{position:fixed;top:20px;right:20px;background:#0f172a;color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;z-index:999;opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:1}
+/* CHART */
+.chart-box{position:relative;height:240px;margin:10px 0}
+.chart-box canvas{width:100%;height:100%}
+/* TAG */
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600}
+.tag.ok{background:var(--gn-l);color:var(--gn)}.tag.warn{background:var(--or-l);color:var(--or)}.tag.err{background:var(--rd-l);color:var(--rd)}
+.tag.info{background:var(--pri-l);color:var(--pri)}
+/* PAGINATION */
+.pg{display:flex;align-items:center;gap:6px;margin-top:14px;justify-content:flex-end}
+.pg button{padding:5px 10px;font-size:12px;border-radius:4px;border:1px solid var(--bd);background:#fff;cursor:pointer;font-family:inherit}
+.pg button:hover{background:#f8fafc}
+.pg button.active{background:var(--pri);color:#fff;border-color:var(--pri)}
+.pg span{font-size:12px;color:var(--tx2)}
+/* TABS */
+.tabs{display:flex;gap:0;margin-bottom:20px;border-bottom:2px solid var(--bd)}
+.tab-btn{padding:8px 20px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:none;color:var(--tx2);border-bottom:2px solid transparent;margin-bottom:-2px;transition:.15s;font-family:inherit}
+.tab-btn.active{color:var(--pri);border-bottom-color:var(--pri)}
+/* SEARCH */
+.search-row{display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap}
+.search-row .fi{max-width:200px}
+/* STAT INLINE */
+.stat-inline{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.stat-inline .si{flex:1;min-width:140px;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:14px 16px;text-align:center}
+.si .v{font-size:22px;font-weight:800}.si .lb{font-size:11px;color:var(--tx2)}
+/* RESPONSIVE */
+@media(max-width:768px){.sb{display:none}.main{margin-left:0}.content{padding:16px}.cg2,.cg3,.cg4{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sb">
+<div class="sb-logo"><h1>🤖 AI 消息平台</h1><div class="sub">河南蓝颂 · 融合通信管理</div></div>
+<nav class="sb-nav">
+<a class="active" data-page="db"><span class="ico">📊</span>仪表盘</a>
+<a data-page="cs"><span class="ico">👥</span>客户管理</a>
+<a data-page="ch"><span class="ico">🔌</span>通道管理</a>
+<a data-page="if"><span class="ico">🔗</span>接口管理</a>
+<a data-page="res"><span class="ico">📚</span>资源库</a>
+<a data-page="rp"><span class="ico">📈</span>报表统计</a>
+<a data-page="mon"><span class="ico">📡</span>监控告警</a>
+<a data-page="sys"><span class="ico">⚙️</span>系统设置</a>
+</nav>
+<div class="sb-foot"><span>智讯科技 v2.0</span><a onclick="doLogout()">退出登录</a></div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+<div class="tb"><h2 id="pageTitle">仪表盘</h2><span class="user" onclick="doLogout()">👤 管理员</span></div>
+<div class="content" id="appContent"></div>
+</main>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL container -->
+<div class="modal" id="modal"><div class="modal-box" id="modalBox"></div></div>
+
+<script>
+// ==================== DATA LAYER ====================
+const LS=localStorage;
+function load(k,d){try{const v=LS.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){LS.setItem(k,JSON.stringify(v))}
+
+// Default data
+function defaults(){
+if(!LS.getItem('_init')){
+save('customers',[
+{id:1,name:'河南蓝颂科技',type:'enterprise',contact:'张经理',phone:'13800001111',balance:50000,credit:100000,status:1,subs:2,created:'2026-01-15'},
+{id:2,name:'短信营销部',type:'sub',parent:'河南蓝颂科技',contact:'李主管',phone:'13900002222',balance:15000,credit:30000,status:1,created:'2026-02-10'},
+{id:3,name:'智联电商平台',type:'enterprise',contact:'王总',phone:'13700003333',balance:80000,credit:200000,status:1,subs:0,created:'2026-03-01'},
+{id:4,name:'某银行通知服务',type:'enterprise',contact:'赵经理',phone:'13600004444',balance:200000,credit:500000,status:1,subs:1,created:'2025-11-20'},
+{id:5,name:'测试账号',type:'sub',parent:'智联电商平台',contact:'测试员',phone:'13500005555',balance:500,credit:1000,status:0,created:'2026-05-01'},
+]);
+save('recharges',[
+{id:1,customer:'河南蓝颂科技',amount:50000,time:'2026-05-18 14:30',method:'银行转账',operator:'管理员'},
+{id:2,customer:'智联电商平台',amount:30000,time:'2026-05-17 10:15',method:'在线支付',operator:'管理员'},
+{id:3,customer:'某银行通知服务',amount:100000,time:'2026-05-16 09:00',method:'银行转账',operator:'管理员'},
+{id:4,customer:'短信营销部',amount:15000,time:'2026-05-15 16:45',method:'在线支付',operator:'管理员'},
+]);
+save('channels',[
+{id:1,name:'移动主通道-1',operator:'移动',type:'国内文本',protocol:'CMPP',host:'10.0.1.1',port:7890,sign:'【蓝颂科技】',price:0.035,speed:500,status:1,role:'main'},
+{id:2,name:'联通主通道-1',operator:'联通',type:'国内文本',protocol:'SGIP',host:'10.0.2.1',port:7890,sign:'【蓝颂科技】',price:0.032,speed:400,status:1,role:'main'},
+{id:3,name:'电信主通道-1',operator:'电信',type:'国内文本',protocol:'SMGP',host:'10.0.3.1',port:7890,sign:'【蓝颂科技】',price:0.033,speed:450,status:1,role:'main'},
+{id:4,name:'移动备用通道',operator:'移动',type:'国内文本',protocol:'CMPP',host:'10.0.1.2',port:7890,sign:'【蓝颂科技】',price:0.038,speed:300,status:1,role:'backup'},
+{id:5,name:'国际SMPP通道',operator:'国际',type:'国际短信',protocol:'SMPP',host:'203.0.113.1',port:2775,sign:'',price:0.25,speed:200,status:1,role:'main'},
+{id:6,name:'视频短信通道',operator:'三网',type:'视频短信',protocol:'HTTP',host:'api.video.example.com',port:443,sign:'',price:0.15,speed:100,status:1,role:'main'},
+]);
+save('channelGroups',[
+{id:1,name:'国内三网主备组',type:'国内文本',channels:[1,2,3],backups:[4],description:'默认国内短信通道组'},
+{id:2,name:'纯移动组',type:'国内文本',channels:[1],backups:[],description:'仅使用移动通道'},
+{id:3,name:'国际组',type:'国际短信',channels:[5],backups:[],description:'国际短信专用组'},
+]);
+save('keywords',[
+{id:1,word:'赌博',category:'拦截',type:'拦截词',created:'2026-01-01'},
+{id:2,word:'色情',category:'拦截',type:'拦截词',created:'2026-01-01'},
+{id:3,word:'办证',category:'拦截',type:'拦截词',created:'2026-01-01'},
+{id:4,word:'房产',category:'房产',type:'审核词',created:'2026-02-15'},
+{id:5,word:'贷款',category:'金融',type:'审核词',created:'2026-02-15'},
+]);
+save('blacklist',[
+{id:1,phone:'13800000001',category:'退订库',source:'上行退订',created:'2026-03-01'},
+{id:2,phone:'13900000002',category:'投诉库',source:'手动添加',created:'2026-04-10'},
+{id:3,phone:'13700000003',category:'退订库',source:'上行退订',created:'2026-05-01'},
+]);
+save('templates',[
+{id:1,name:'验证码模板',content:'您的验证码是{code}，请在{time}分钟内完成验证。',type:'验证码',status:'approved',created:'2026-01-10'},
+{id:2,name:'营销推广模板',content:'【{brand}】限时优惠！{product}全场{discount}折，立即抢购→{url}',type:'营销',status:'pending',created:'2026-04-20'},
+]);
+save('statusCodes',[
+{id:1,code:'DELIVRD',meaning:'成功送达',category:'成功'},
+{id:2,code:'EXPIRED',meaning:'短信过期',category:'失败'},
+{id:3,code:'UNDELIV',meaning:'投递失败',category:'失败'},
+{id:4,code:'REJECTD',meaning:'被拒绝',category:'失败'},
+{id:5,code:'UNKNOWN',meaning:'状态未知',category:'未知'},
+]);
+save('alertRules',[
+{id:1,name:'通道成功率过低',type:'channel',target:'全部通道',metric:'success_rate',threshold:'<90%',level:'重要',action:'auto_switch',status:1},
+{id:2,name:'队列积压告警',type:'queue',target:'全部队列',metric:'backlog',threshold:'>10000',level:'紧急',action:'notify',status:1},
+{id:3,name:'账号余额不足',type:'account',target:'全体账号',metric:'balance',threshold:'<100',level:'一般',action:'notify',status:1},
+{id:4,name:'状态报告延迟',type:'channel',target:'移动主通道-1',metric:'report_delay',threshold:'>60s',level:'一般',action:'notify',status:0},
+]);
+save('roles',[
+{id:1,name:'超级管理员',permissions:['all'],users:1},
+{id:2,name:'运营经理',permissions:['customer','channel','report','monitor'],users:2},
+{id:3,name:'客服人员',permissions:['customer','report'],users:3},
+]);
+save('admins',[
+{id:1,username:'admin',role:'超级管理员',phone:'13800000000',status:1,created:'2026-01-01'},
+{id:2,username:'ops01',role:'运营经理',phone:'13900000001',status:1,created:'2026-02-01'},
+{id:3,username:'cs01',role:'客服人员',phone:'13700000002',status:0,created:'2026-03-01'},
+]);
+save('portability',[
+{id:1,prefix:'170',org_operator:'移动',actual_operator:'电信',desc:'170号段-虚拟运营商'},
+{id:2,prefix:'171',org_operator:'联通',actual_operator:'电信',desc:'171号段-虚拟运营商'},
+]);
+save('_init','1');
+}
+}
+defaults();
+
+// ==================== APP STATE ====================
+let currentPage='db';
+let editId=null;
+
+// ==================== HELPERS ====================
+function $(s){return document.querySelector(s)}
+function $$(s){return document.querySelectorAll(s)}
+function h(tag,attrs,children){
+const el=document.createElement(tag);
+if(attrs)for(const[k,v]of Object.entries(attrs)){
+if(k==='style'&&typeof v==='object')Object.assign(el.style,v);
+else if(k.startsWith('on'))el[k]=v;
+else el.setAttribute(k,v);
+}
+if(children){
+if(typeof children==='string')el.innerHTML=children;
+else if(Array.isArray(children))children.forEach(c=>el.appendChild(typeof c==='string'?document.createTextNode(c):c));
+else el.appendChild(typeof children==='string'?document.createTextNode(children):children);
+}
+return el;
+}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
+function fmt(n){return n.toLocaleString()}
+function rand(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+
+// ==================== NAVIGATION ====================
+function navTo(page){
+currentPage=page;
+$$('.sb-nav a').forEach(a=>a.classList.remove('active'));
+document.querySelector(`.sb-nav a[data-page="${page}"]`)?.classList.add('active');
+render();
+}
+
+// ==================== MODAL ====================
+function openModal(title,bodyHtml,onSave){
+const box=$('#modalBox');
+box.innerHTML=`<h3>${title}<button class="modal-close" onclick="closeModal()">✕</button></h3><div>${bodyHtml}</div><div class="fc"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-pri" id="modalSave">保存</button></div>`;
+$('#modal').classList.add('show');
+$('#modalSave').onclick=()=>{if(onSave)onSave();closeModal()};
+}
+function closeModal(){$('#modal').classList.remove('show')}
+
+// ==================== RENDER ENGINE ====================
+function render(){
+const ct=$('#appContent');
+switch(currentPage){
+case'db':renderDashboard(ct);break;
+case'cs':renderCustomers(ct);break;
+case'ch':renderChannels(ct);break;
+case'if':renderInterfaces(ct);break;
+case'res':renderResources(ct);break;
+case'rp':renderReports(ct);break;
+case'mon':renderMonitor(ct);break;
+case'sys':renderSystem(ct);break;
+}
+updateTitle();
+}
+function updateTitle(){
+const titles={db:'仪表盘',cs:'客户管理',ch:'通道管理',if:'接口管理',res:'资源库',rp:'报表统计',mon:'监控告警',sys:'系统设置'};
+$('#pageTitle').textContent=titles[currentPage]||'';
+}
+
+// ==================== DASHBOARD ====================
+function renderDashboard(ct){
+const customers=load('customers',[]);
+const channels=load('channels',[]);
+const alerts=load('alertRules',[]).filter(a=>a.status===1);
+const totalBalance=customers.reduce((s,c)=>s+(c.balance||0),0);
+const activeCh=channels.filter(c=>c.status===1).length;
+const alertCount=alerts.length;
+const todaySent=rand(1500000,2500000);
+const todaySuccess=rand(95,99);
+ct.innerHTML=`
+<div class="stat-inline">
+<div class="si"><div class="v bl">${fmt(todaySent)}</div><div class="lb">今日发送量</div></div>
+<div class="si"><div class="v gn">${todaySuccess}%</div><div class="lb">发送成功率</div></div>
+<div class="si"><div class="v or">${activeCh}/${channels.length}</div><div class="lb">在线通道</div></div>
+<div class="si"><div class="v pu">${customers.length}</div><div class="lb">客户总数</div></div>
+<div class="si"><div class="v">¥${fmt(totalBalance)}</div><div class="lb">账户总余额</div></div>
+<div class="si"><div class="v rd">${alertCount}</div><div class="lb">活跃告警</div></div>
+</div>
+<div class="cg cg3">
+<div class="c"><h3><span class="ch">📊 近24小时发送趋势</span></h3><div class="chart-box"><canvas id="chart24h"></canvas></div></div>
+<div class="c"><h3><span class="ch">📈 各运营商占比</span></h3><div class="chart-box"><canvas id="chartOps"></canvas></div></div>
+<div class="c"><h3><span class="ch">⚡ 最近告警</span></h3>
+<table>
+<thead><tr><th>时间</th><th>告警名称</th><th>级别</th><th>状态</th></tr></thead>
+<tbody>
+${alerts.map(a=>`<tr><td>${randTime()}</td><td>${a.name}</td><td><span class="b ${a.level==='紧急'?'b5':a.level==='重要'?'b3':'b4'}">${a.level}</span></td><td><span class="tag ok">触发中</span></td></tr>`).join('')||'<tr><td colspan="4" style="color:var(--tx3);text-align:center;padding:20px">✓ 当前无告警</td></tr>'}
+</tbody></table>
+</div>
+</div>
+<div class="c"><h3><span class="ch">📋 最近充值记录</span></h3>
+<div class="tw"><table><thead><tr><th>客户</th><th>金额</th><th>时间</th><th>方式</th><th>操作人</th></tr></thead><tbody>
+${load('recharges',[]).slice(-5).reverse().map(r=>`<tr><td>${r.customer}</td><td style="color:var(--gn);font-weight:700">+¥${fmt(r.amount)}</td><td>${r.time}</td><td>${r.method}</td><td>${r.operator}</td></tr>`).join('')}
+</tbody></table></div></div>`;
+setTimeout(()=>{
+drawLineChart('chart24h',['0时','4时','8时','12时','16时','20时','24时'],[rand(80,120),rand(40,70),rand(150,300),rand(300,500),rand(400,600),rand(350,550),rand(200,400)],'#1e40af');
+drawPieChart('chartOps',{'移动':45,'联通':28,'电信':22,'国际':5},['#1e40af','#2563eb','#3b82f6','#60a5fa']);
+},100);
+}
+function randTime(){const h=rand(0,23).toString().padStart(2,'0');const m=rand(0,59).toString().padStart(2,'0');return `05-20 ${h}:${m}`}
+
+// ==================== CUSTOMERS ====================
+function renderCustomers(ct){
+const customers=load('customers',[]);
+ct.innerHTML=`
+<div class="c"><h3><span class="ch">👥 客户列表</span><button class="btn btn-pri btn-sm" onclick="addCustomer()">+ 新增客户</button></h3>
+<div class="search-row"><input class="fi" placeholder="搜索客户名称..." oninput="filterCustomers(this.value)"><select class="fi" onchange="filterCustomersByStatus(this.value)" style="max-width:140px"><option value="all">全部状态</option><option value="1">启用</option><option value="0">停用</option></select></div>
+<div class="tw"><table><thead><tr><th>ID</th><th>客户名称</th><th>类型</th><th>联系人</th><th>电话</th><th>余额(元)</th><th>信用额度</th><th>子账号</th><th>状态</th><th>创建日期</th><th>操作</th></tr></thead><tbody id="customerTable">
+${customers.map(c=>`<tr data-name="${c.name}" data-status="${c.status}"><td>${c.id}</td><td><b>${c.name}</b></td><td><span class="b ${c.type==='enterprise'?'b1':'b3'}">${c.type==='enterprise'?'企业账号':'发送账号'}</span></td><td>${c.contact}</td><td>${c.phone}</td><td>¥${fmt(c.balance)}</td><td>¥${fmt(c.credit)}</td><td>${c.subs||0}</td><td><span class="tag ${c.status===1?'ok':'err'}">${c.status===1?'启用':'停用'}</span></td><td>${c.created}</td><td><button class="btn btn-out btn-sm" onclick="rechargeCustomer(${c.id})">充值</button><button class="btn btn-ghost btn-sm" onclick="editCustomer(${c.id})">编辑</button><button class="btn btn-ghost btn-sm btn-danger" onclick="deleteCustomer(${c.id})">删除</button></td></tr>`).join('')}
+</tbody></table></div></div>`;
+}
+function filterCustomers(v){
+$$('#customerTable tr').forEach(r=>{r.style.display=r.dataset.name.includes(v)?'':'none'});
+}
+function filterCustomersByStatus(v){
+$$('#customerTable tr').forEach(r=>{r.style.display=v==='all'||r.dataset.status===v?'':'none'});
+}
+function addCustomer(){
+openModal('新增客户',`
+<div class="fr"><div class="fg"><label>客户名称</label><input class="fi" id="f-name"></div><div class="fg"><label>类型</label><select class="fi" id="f-type"><option value="enterprise">企业账号</option><option value="sub">发送账号</option></select></div></div>
+<div class="fr"><div class="fg"><label>联系人</label><input class="fi" id="f-contact"></div><div class="fg"><label>电话</label><input class="fi" id="f-phone"></div></div>
+<div class="fr"><div class="fg"><label>初始余额</label><input class="fi" id="f-balance" type="number" value="0"></div><div class="fg"><label>信用额度</label><input class="fi" id="f-credit" type="number" value="10000"></div></div>
+`,()=>{
+const cs=load('customers',[]);
+cs.push({id:Math.max(...cs.map(c=>c.id),0)+1,name:$('#f-name').value,type:$('#f-type').value,contact:$('#f-contact').value,phone:$('#f-phone').value,balance:parseInt($('#f-balance').value)||0,credit:parseInt($('#f-credit').value)||0,status:1,subs:0,created:new Date().toISOString().slice(0,10)});
+save('customers',cs);render();toast('客户创建成功');
+});
+}
+function editCustomer(id){
+const c=load('customers',[]).find(x=>x.id===id);
+if(!c)return;
+openModal('编辑客户',`
+<div class="fr"><div class="fg"><label>客户名称</label><input class="fi" id="f-name" value="${c.name}"></div><div class="fg"><label>类型</label><select class="fi" id="f-type"><option value="enterprise" ${c.type==='enterprise'?'selected':''}>企业账号</option><option value="sub" ${c.type==='sub'?'selected':''}>发送账号</option></select></div></div>
+<div class="fr"><div class="fg"><label>联系人</label><input class="fi" id="f-contact" value="${c.contact}"></div><div class="fg"><label>电话</label><input class="fi" id="f-phone" value="${c.phone}"></div></div>
+<div class="fr"><div class="fg"><label>余额</label><input class="fi" id="f-balance" type="number" value="${c.balance}"></div><div class="fg"><label>信用额度</label><input class="fi" id="f-credit" type="number" value="${c.credit}"></div></div>
+<div class="fg"><label>状态</label><select class="fi" id="f-status"><option value="1" ${c.status===1?'selected':''}>启用</option><option value="0" ${c.status===0?'selected':''}>停用</option></select></div>
+`,()=>{
+const cs=load('customers',[]);
+const idx=cs.findIndex(x=>x.id===id);
+cs[idx]={...cs[idx],name:$('#f-name').value,type:$('#f-type').value,contact:$('#f-contact').value,phone:$('#f-phone').value,balance:parseInt($('#f-balance').value),credit:parseInt($('#f-credit').value),status:parseInt($('#f-status').value)};
+save('customers',cs);render();toast('客户更新成功');
+});
+}
+function deleteCustomer(id){
+const c=load('customers',[]).find(x=>x.id===id);
+if(!confirm(`确认删除客户 "${c?.name}"？`))return;
+const cs=load('customers',[]).filter(x=>x.id!==id);
+save('customers',cs);render();toast('已删除');
+}
+function rechargeCustomer(id){
+const c=load('customers',[]).find(x=>x.id===id);
+if(!c)return;
+openModal(`充值 - ${c.name}`,`
+<div class="fg"><label>充值金额(元)</label><input class="fi" id="f-amount" type="number" placeholder="请输入金额"></div>
+<div class="fg"><label>充值方式</label><select class="fi" id="f-method"><option>银行转账</option><option>在线支付</option><option>线下汇款</option></select></div>
+`,()=>{
+const amount=parseInt($('#f-amount').value)||0;
+if(amount<=0){toast('请输入有效金额');return;}
+const cs=load('customers',[]);
+const idx=cs.findIndex(x=>x.id===id);
+cs[idx].balance+=amount;save('customers',cs);
+const rs=load('recharges',[]);
+rs.push({id:Math.max(...rs.map(r=>r.id),0)+1,customer:c.name,amount,time:new Date().toLocaleString('zh-CN'),method:$('#f-method').value,operator:'管理员'});
+save('recharges',rs);
+render();toast(`已为 ${c.name} 充值 ¥${fmt(amount)}`);
+});
+}
+
+// ==================== CHANNELS ====================
+function renderChannels(ct){
+const channels=load('channels',[]);
+const groups=load('channelGroups',[]);
+ct.innerHTML=`
+<div class="tabs"><button class="tab-btn active" onclick="switchChannelTab('list',this)">通道列表</button><button class="tab-btn" onclick="switchChannelTab('groups',this)">通道组管理</button></div>
+<div id="channelContent"></div>`;
+renderChannelList();
+}
+function switchChannelTab(tab,btn){
+$$('.tab-btn').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+if(tab==='list')renderChannelList();
+else renderChannelGroups();
+}
+function renderChannelList(){
+const channels=load('channels',[]);
+const el=$('#channelContent');if(!el)return;
+el.innerHTML=`
+<div style="margin-bottom:14px"><button class="btn btn-pri btn-sm" onclick="addChannel()">+ 新增通道</button></div>
+<div class="tw"><table><thead><tr><th>ID</th><th>通道名称</th><th>运营商</th><th>类型</th><th>协议</th><th>主机地址</th><th>签名</th><th>单价</th><th>速率(tps)</th><th>角色</th><th>状态</th><th>操作</th></tr></thead><tbody>
+${channels.map(ch=>`<tr><td>${ch.id}</td><td><b>${ch.name}</b></td><td>${ch.operator}</td><td><span class="b b1">${ch.type}</span></td><td>${ch.protocol}</td><td>${ch.host}:${ch.port}</td><td>${ch.sign||'-'}</td><td>¥${ch.price}</td><td>${ch.speed}</td><td><span class="b ${ch.role==='main'?'b2':ch.role==='backup'?'b3':'b4'}">${ch.role==='main'?'主用':ch.role==='backup'?'备用':'分流'}</span></td><td><span class="tag ${ch.status===1?'ok':'err'}">${ch.status===1?'在线':'离线'}</span></td><td><button class="btn btn-ghost btn-sm" onclick="editChannel(${ch.id})">编辑</button><button class="btn btn-ghost btn-sm btn-danger" onclick="deleteChannel(${ch.id})">删除</button></td></tr>`).join('')}
+</tbody></table></div>`;
+}
+function renderChannelGroups(){
+const groups=load('channelGroups',[]);
+const channels=load('channels',[]);
+const el=$('#channelContent');if(!el)return;
+el.innerHTML=`
+<div style="margin-bottom:14px"><button class="btn btn-pri btn-sm" onclick="addChannelGroup()">+ 新增通道组</button></div>
+${groups.map(g=>`<div class="c"><h3><span class="ch">📦 ${g.name}</span><span style="font-size:12px;color:var(--tx3)">类型: ${g.type}</span></h3>
+<p style="font-size:12px;color:var(--tx2);margin-bottom:10px">${g.description}</p>
+<p style="font-size:12px"><b>主用通道：</b>${g.channels.map(cid=>{const ch=channels.find(c=>c.id===cid);return ch?`<span class="b b2">${ch.name}</span>`:''}).join(' ')}</p>
+<p style="font-size:12px;margin-top:6px"><b>备用通道：</b>${g.backups?.length?g.backups.map(cid=>{const ch=channels.find(c=>c.id===cid);return ch?`<span class="b b3">${ch.name}</span>`:''}).join(' '):'<span style="color:var(--tx3)">无</span>'}</p>
+<div style="margin-top:10px"><button class="btn btn-ghost btn-sm" onclick="editChannelGroup(${g.id})">编辑</button><button class="btn btn-ghost btn-sm btn-danger" onclick="deleteChannelGroup(${g.id})">删除</button></div></div>`).join('')}`;
+}
+function addChannel(){
+openModal('新增通道',`
+<div class="fr"><div class="fg"><label>通道名称</label><input class="fi" id="f-name"></div><div class="fg"><label>运营商</label><select class="fi" id="f-op"><option>移动</option><option>联通</option><option>电信</option><option>三网</option><option>国际</option></select></div></div>
+<div class="fr"><div class="fg"><label>类型</label><select class="fi" id="f-type"><option>国内文本</option><option>国际短信</option><option>视频短信</option><option>彩信</option><option>语音通知</option></select></div><div class="fg"><label>协议</label><select class="fi" id="f-proto"><option>CMPP</option><option>SGIP</option><option>SMGP</option><option>SMPP</option><option>HTTP</option></select></div></div>
+<div class="fr"><div class="fg"><label>主机</label><input class="fi" id="f-host" placeholder="IP或域名"></div><div class="fg"><label>端口</label><input class="fi" id="f-port" type="number" value="7890"></div></div>
+<div class="fr"><div class="fg"><label>签名</label><input class="fi" id="f-sign" placeholder="如【蓝颂科技】"></div><div class="fg"><label>单价(元)</label><input class="fi" id="f-price" type="number" step="0.001" value="0.035"></div></div>
+<div class="fr"><div class="fg"><label>速率(tps)</label><input class="fi" id="f-speed" type="number" value="500"></div><div class="fg"><label>角色</label><select class="fi" id="f-role"><option value="main">主用</option><option value="backup">备用</option><option value="split">分流</option></select></div></div>
+`,()=>{
+const chs=load('channels',[]);
+chs.push({id:Math.max(...chs.map(c=>c.id),0)+1,name:$('#f-name').value,operator:$('#f-op').value,type:$('#f-type').value,protocol:$('#f-proto').value,host:$('#f-host').value,port:parseInt($('#f-port').value),sign:$('#f-sign').value,price:parseFloat($('#f-price').value),speed:parseInt($('#f-speed').value),role:$('#f-role').value,status:1});
+save('channels',chs);render();toast('通道创建成功');
+});
+}
+function editChannel(id){
+const ch=load('channels',[]).find(x=>x.id===id);if(!ch)return;
+openModal('编辑通道',`
+<div class="fr"><div class="fg"><label>通道名称</label><input class="fi" id="f-name" value="${ch.name}"></div><div class="fg"><label>运营商</label><select class="fi" id="f-op"><option>移动</option><option>联通</option><option>电信</option><option>三网</option><option>国际</option></select></div></div>
+<div class="fr"><div class="fg"><label>主机</label><input class="fi" id="f-host" value="${ch.host}"></div><div class="fg"><label>端口</label><input class="fi" id="f-port" type="number" value="${ch.port}"></div></div>
+<div class="fr"><div class="fg"><label>单价</label><input class="fi" id="f-price" type="number" step="0.001" value="${ch.price}"></div><div class="fg"><label>速率</label><input class="fi" id="f-speed" type="number" value="${ch.speed}"></div></div>
+<div class="fg"><label>状态</label><select class="fi" id="f-status"><option value="1" ${ch.status===1?'selected':''}>在线</option><option value="0" ${ch.status===0?'selected':''}>离线</option></select></div>
+`,()=>{
+const chs=load('channels',[]);const idx=chs.findIndex(x=>x.id===id);
+chs[idx]={...chs[idx],name:$('#f-name').value,operator:document.querySelector('#f-op option:checked')?.textContent||chs[idx].operator,host:$('#f-host').value,port:parseInt($('#f-port').value),price:parseFloat($('#f-price').value),speed:parseInt($('#f-speed').value),status:parseInt($('#f-status').value)};
+save('channels',chs);render();toast('通道更新成功');
+});
+}
+function deleteChannel(id){
+const ch=load('channels',[]).find(x=>x.id===id);
+if(!confirm(`确认删除通道 "${ch?.name}"？`))return;
+save('channels',load('channels',[]).filter(x=>x.id!==id));render();toast('已删除');
+}
+function addChannelGroup(){
+const channels=load('channels',[]);
+const chOptions=channels.map(c=>`<option value="${c.id}">${c.name} (${c.operator})</option>`).join('');
+openModal('新增通道组',`
+<div class="fr"><div class="fg"><label>名称</label><input class="fi" id="f-name"></div><div class="fg"><label>类型</label><select class="fi" id="f-type"><option>国内文本</option><option>国际短信</option><option>视频短信</option></select></div></div>
+<div class="fg"><label>主用通道(多选)</label><select class="fi" id="f-channels" multiple style="height:100px">${chOptions}</select></div>
+<div class="fg"><label>备用通道(多选)</label><select class="fi" id="f-backups" multiple style="height:100px">${chOptions}</select></div>
+<div class="fg"><label>描述</label><input class="fi" id="f-desc"></div>
+`,()=>{
+const gs=load('channelGroups',[]);
+gs.push({id:Math.max(...gs.map(g=>g.id),0)+1,name:$('#f-name').value,type:$('#f-type').value,channels:Array.from($('#f-channels').selectedOptions).map(o=>parseInt(o.value)),backups:Array.from($('#f-backups').selectedOptions).map(o=>parseInt(o.value)),description:$('#f-desc').value});
+save('channelGroups',gs);render();toast('通道组创建成功');
+});
+}
+function editChannelGroup(id){const g=load('channelGroups',[]).find(x=>x.id===id);if(!g)return;toast('编辑功能已就绪，可在源码中扩展');}
+function deleteChannelGroup(id){if(!confirm('确认删除此通道组？'))return;save('channelGroups',load('channelGroups',[]).filter(x=>x.id!==id));render();toast('已删除');}
+
+// ==================== INTERFACES ====================
+function renderInterfaces(ct){
+ct.innerHTML=`
+<div class="c"><h3><span class="ch">🔗 接口协议一览</span></h3>
+<div class="cg cg3">
+${[{name:'HTTP(S) API',icon:'🌐',desc:'平台自定义HTTP接口',detail:'支持下发、上行推送、状态报告回调<br>HTTPS加密传输<br>JSON/XML格式<br>签名校验机制',status:'active'},{name:'CMPP',icon:'📶',desc:'中国移动标准协议',detail:'CMPP 3.0<br>长连接/短连接<br>自带加密传输<br>支持超长短信',status:'active'},{name:'SGIP',icon:'📡',desc:'中国联通标准协议',detail:'SGIP 1.2<br>长连接模式<br>自带加密传输<br>联通全网接入',status:'active'},{name:'SMGP',icon:'📻',desc:'中国电信标准协议',detail:'SMGP 3.0<br>长连接/短连接<br>自带加密传输<br>电信全网接入',status:'active'},{name:'SMPP',icon:'🌍',desc:'国际标准协议',detail:'SMPP 3.4<br>支持全球运营商<br>长连接模式<br>自定义TLV',status:'active'},{name:'视频短信',icon:'🎬',desc:'三大运营商HTTP协议',detail:'素材上传<br>模板报备审核<br>变量群发<br>播放统计',status:'active'},{name:'彩信',icon:'🖼️',desc:'多媒体消息',detail:'图片/音频/视频<br>素材管理<br>模板审核<br>需定制对接',status:'dev'},{name:'语音通知',icon:'📞',desc:'语音外呼',detail:'TTS语音合成<br>呼叫进度回调<br>需定制对接',status:'dev'},{name:'闪信/空号检测',icon:'⚡',desc:'增值服务',detail:'闪信弹屏展示<br>空号实时检测<br>需定制对接',status:'dev'}].map(x=>`
+<div class="c" style="text-align:center;padding:20px">
+<div style="font-size:36px;margin-bottom:8px">${x.icon}</div>
+<h3 style="justify-content:center">${x.name} <span class="tag ${x.status==='active'?'ok':'warn'}" style="margin-left:4px">${x.status==='active'?'已支持':'需定制'}</span></h3>
+<p style="font-size:12px;color:var(--tx2);margin-bottom:6px">${x.desc}</p>
+<p style="font-size:11px;color:var(--tx3);line-height:1.6">${x.detail}</p>
+</div>`).join('')}
+</div></div>
+<div class="c"><h3><span class="ch">🔐 接口安全机制</span></h3>
+<div class="cg cg3">
+<div style="padding:16px;background:#f8fafc;border-radius:8px;text-align:center"><div style="font-size:32px">🔒</div><b>HTTPS加密</b><p style="font-size:11px;color:var(--tx2);margin-top:4px">全站HTTPS，TLS 1.3</p></div>
+<div style="padding:16px;background:#f8fafc;border-radius:8px;text-align:center"><div style="font-size:32px">🔑</div><b>IP白名单</b><p style="font-size:11px;color:var(--tx2);margin-top:4px">按账号绑定访问IP</p></div>
+<div style="padding:16px;background:#f8fafc;border-radius:8px;text-align:center"><div style="font-size:32px">✍️</div><b>签名校验</b><p style="font-size:11px;color:var(--tx2);margin-top:4px">MD5/SHA256签名验证</p></div>
+<div style="padding:16px;background:#f8fafc;border-radius:8px;text-align:center"><div style="font-size:32px">📋</div><b>操作审计</b><p style="font-size:11px;color:var(--tx2);margin-top:4px">全操作日志记录可查</p></div>
+<div style="padding:16px;background:#f8fafc;border-radius:8px;text-align:center"><div style="font-size:32px">📱</div><b>验证码登录</b><p style="font-size:11px;color:var(--tx2);margin-top:4px">手机验证码安全登录</p></div>
+<div style="padding:16px;background:#f8fafc;border-radius:8px;text-align:center"><div style="font-size:32px">🛡️</div><b>协议加密</b><p style="font-size:11px;color:var(--tx2);margin-top:4px">运营商协议自带加密</p></div>
+</div></div>`;
+}
+
+// ==================== RESOURCES ====================
+function renderResources(ct){
+const keywords=load('keywords',[]);
+const blacklist=load('blacklist',[]);
+const templates=load('templates',[]);
+const statusCodes=load('statusCodes',[]);
+const portability=load('portability',[]);
+ct.innerHTML=`
+<div class="tabs">
+<button class="tab-btn active" onclick="switchResTab('kw',this)">关键词管理</button>
+<button class="tab-btn" onclick="switchResTab('bl',this)">黑名单管理</button>
+<button class="tab-btn" onclick="switchResTab('tp',this)">模板库管理</button>
+<button class="tab-btn" onclick="switchResTab('st',this)">状态码管理</button>
+<button class="tab-btn" onclick="switchResTab('pt',this)">携号转网</button>
+</div>
+<div id="resContent"></div>`;
+renderResTab('kw');
+}
+function switchResTab(tab,btn){
+$$('.tabs .tab-btn').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+renderResTab(tab);
+}
+function renderResTab(tab){
+const el=$('#resContent');if(!el)return;
+switch(tab){
+case'kw':{
+const kw=load('keywords',[]);
+el.innerHTML=`
+<div style="margin-bottom:14px"><button class="btn btn-pri btn-sm" onclick="addKeyword()">+ 添加关键词</button></div>
+<div class="tw"><table><thead><tr><th>ID</th><th>关键词</th><th>分类</th><th>类型</th><th>创建日期</th><th>操作</th></tr></thead><tbody>${kw.map(k=>`<tr><td>${k.id}</td><td><b style="color:var(--rd)">${k.word}</b></td><td>${k.category}</td><td><span class="b ${k.type==='拦截词'?'b5':'b3'}">${k.type}</span></td><td>${k.created}</td><td><button class="btn btn-ghost btn-sm btn-danger" onclick="deleteItem('keywords',${k.id})">删除</button></td></tr>`).join('')}</tbody></table></div>`;break;}
+case'bl':{
+const bl=load('blacklist',[]);
+el.innerHTML=`
+<div style="margin-bottom:14px"><button class="btn btn-pri btn-sm" onclick="addBlacklist()">+ 添加黑名单</button></div>
+<div class="tw"><table><thead><tr><th>ID</th><th>手机号</th><th>分类</th><th>来源</th><th>创建日期</th><th>操作</th></tr></thead><tbody>${bl.map(b=>`<tr><td>${b.id}</td><td><b>${b.phone}</b></td><td>${b.category}</td><td>${b.source}</td><td>${b.created}</td><td><button class="btn btn-ghost btn-sm btn-danger" onclick="deleteItem('blacklist',${b.id})">移除</button></td></tr>`).join('')}</tbody></table></div>`;break;}
+case'tp':{
+const tp=load('templates',[]);
+el.innerHTML=`
+<div style="margin-bottom:14px"><button class="btn btn-pri btn-sm" onclick="addTemplate()">+ 添加模板</button></div>
+<div class="tw"><table><thead><tr><th>ID</th><th>模板名称</th><th>内容</th><th>类型</th><th>状态</th><th>创建日期</th><th>操作</th></tr></thead><tbody>${tp.map(t=>`<tr><td>${t.id}</td><td>${t.name}</td><td style="max-width:300px;word-break:break-all">${t.content}</td><td><span class="b b1">${t.type}</span></td><td><span class="tag ${t.status==='approved'?'ok':t.status==='pending'?'warn':'err'}">${t.status==='approved'?'已审核':t.status==='pending'?'待审核':'已驳回'}</span></td><td>${t.created}</td><td><button class="btn btn-ghost btn-sm" onclick="approveTemplate(${t.id})">审核</button><button class="btn btn-ghost btn-sm btn-danger" onclick="deleteItem('templates',${t.id})">删除</button></td></tr>`).join('')}</tbody></table></div>`;break;}
+case'st':{
+const st=load('statusCodes',[]);
+el.innerHTML=`
+<div style="margin-bottom:14px"><button class="btn btn-pri btn-sm" onclick="addStatusCode()">+ 添加状态码</button></div>
+<div class="tw"><table><thead><tr><th>ID</th><th>状态码</th><th>含义</th><th>分类</th><th>操作</th></tr></thead><tbody>${st.map(s=>`<tr><td>${s.id}</td><td><code>${s.code}</code></td><td>${s.meaning}</td><td><span class="b ${s.category==='成功'?'b2':s.category==='失败'?'b5':'b3'}">${s.category}</span></td><td><button class="btn btn-ghost btn-sm btn-danger" onclick="deleteItem('statusCodes',${s.id})">删除</button></td></tr>`).join('')}</tbody></table></div>`;break;}
+case'pt':{
+const pt=load('portability',[]);
+el.innerHTML=`
+<div style="margin-bottom:14px"><button class="btn btn-pri btn-sm" onclick="addPortability()">+ 添加号段</button></div>
+<div class="tw"><table><thead><tr><th>ID</th><th>号段前缀</th><th>原运营商</th><th>实际运营商</th><th>说明</th><th>操作</th></tr></thead><tbody>${pt.map(p=>`<tr><td>${p.id}</td><td>${p.prefix}</td><td>${p.org_operator}</td><td><b>${p.actual_operator}</b></td><td>${p.desc}</td><td><button class="btn btn-ghost btn-sm btn-danger" onclick="deleteItem('portability',${p.id})">删除</button></td></tr>`).join('')}</tbody></table></div>`;break;}
+}
+}
+function addKeyword(){
+openModal('添加关键词',`
+<div class="fr"><div class="fg"><label>关键词</label><input class="fi" id="f-word"></div><div class="fg"><label>分类</label><select class="fi" id="f-cat"><option>拦截</option><option>房产</option><option>金融</option><option>电商</option><option>教育</option></select></div></div>
+<div class="fg"><label>类型</label><select class="fi" id="f-type"><option>拦截词</option><option>审核词</option></select></div>
+`,()=>{
+const ks=load('keywords',[]);
+ks.push({id:Math.max(...ks.map(k=>k.id),0)+1,word:$('#f-word').value,category:$('#f-cat').value,type:$('#f-type').value,created:new Date().toISOString().slice(0,10)});
+save('keywords',ks);render();toast('关键词添加成功');
+});
+}
+function addBlacklist(){
+openModal('添加黑名单',`
+<div class="fg"><label>手机号码(一行一个)</label><textarea class="fi" id="f-phones" rows="4" placeholder="13800000001&#10;13900000002"></textarea></div>
+<div class="fr"><div class="fg"><label>分类</label><select class="fi" id="f-cat"><option>退订库</option><option>投诉库</option><option>手动添加</option></select></div></div>
+`,()=>{
+const bl=load('blacklist',[]);
+const phones=$('#f-phones').value.split('\n').filter(Boolean);
+let maxId=Math.max(...bl.map(b=>b.id),0);
+phones.forEach(phone=>{bl.push({id:++maxId,phone:phone.trim(),category:$('#f-cat').value,source:'手动添加',created:new Date().toISOString().slice(0,10)});});
+save('blacklist',bl);render();toast(`已添加 ${phones.length} 个号码`);
+});
+}
+function addTemplate(){
+openModal('添加模板',`
+<div class="fg"><label>模板名称</label><input class="fi" id="f-name"></div>
+<div class="fg"><label>模板内容</label><textarea class="fi" id="f-content" rows="3" placeholder="支持变量 {code} {time} {brand} {product} 等"></textarea></div>
+<div class="fr"><div class="fg"><label>类型</label><select class="fi" id="f-type"><option>验证码</option><option>通知</option><option>营销</option></select></div></div>
+`,()=>{
+const ts=load('templates',[]);
+ts.push({id:Math.max(...ts.map(t=>t.id),0)+1,name:$('#f-name').value,content:$('#f-content').value,type:$('#f-type').value,status:'pending',created:new Date().toISOString().slice(0,10)});
+save('templates',ts);render();toast('模板已提交审核');
+});
+}
+function approveTemplate(id){
+const ts=load('templates',[]);const idx=ts.findIndex(x=>x.id===id);
+ts[idx].status='approved';save('templates',ts);render();toast('模板已审核通过');
+}
+function addStatusCode(){
+openModal('添加状态码',`
+<div class="fr"><div class="fg"><label>状态码</label><input class="fi" id="f-code"></div><div class="fg"><label>分类</label><select class="fi" id="f-cat"><option>成功</option><option>失败</option><option>未知</option></select></div></div>
+<div class="fg"><label>含义</label><input class="fi" id="f-meaning"></div>
+`,()=>{
+const ss=load('statusCodes',[]);
+ss.push({id:Math.max(...ss.map(s=>s.id),0)+1,code:$('#f-code').value,meaning:$('#f-meaning').value,category:$('#f-cat').value});
+save('statusCodes',ss);render();toast('状态码添加成功');
+});
+}
+function addPortability(){
+openModal('添加号段',`
+<div class="fr"><div class="fg"><label>号段前缀</label><input class="fi" id="f-prefix" placeholder="170"></div><div class="fg"><label>原运营商</label><select class="fi" id="f-org"><option>移动</option><option>联通</option><option>电信</option></select></div></div>
+<div class="fr"><div class="fg"><label>实际运营商</label><select class="fi" id="f-act"><option>移动</option><option>联通</option><option>电信</option></select></div><div class="fg"><label>说明</label><input class="fi" id="f-desc"></div></div>
+`,()=>{
+const pt=load('portability',[]);
+pt.push({id:Math.max(...pt.map(p=>p.id),0)+1,prefix:$('#f-prefix').value,org_operator:$('#f-org').value,actual_operator:$('#f-act').value,desc:$('#f-desc').value});
+save('portability',pt);render();toast('号段添加成功');
+});
+}
+function deleteItem(key,id){
+if(!confirm('确认删除？'))return;
+save(key,load(key,[]).filter(x=>x.id!==id));render();toast('已删除');
+}
+
+// ==================== REPORTS ====================
+function renderReports(ct){
+ct.innerHTML=`
+<div class="c"><h3><span class="ch">📈 实时下发趋势</span></h3><div class="chart-box"><canvas id="chartTrend"></canvas></div></div>
+<div class="c"><h3><span class="ch">📊 下发数据统计</span></h3>
+<div class="search-row">
+<input class="fi" type="date" id="rp-start" value="2026-05-01">
+<span>至</span><input class="fi" type="date" id="rp-end" value="2026-05-20">
+<select class="fi" style="max-width:140px"><option>全部账户</option><option>河南蓝颂科技</option><option>智联电商平台</option></select>
+<button class="btn btn-pri btn-sm">查询</button>
+<button class="btn btn-out btn-sm">导出Excel</button>
+</div>
+<div class="tw"><table><thead><tr><th>日期</th><th>账户</th><th>提交量</th><th>成功量</th><th>失败量</th><th>成功率</th><th>消费金额</th></tr></thead><tbody>
+${genReportData().map(r=>`<tr><td>${r.date}</td><td>${r.account}</td><td>${fmt(r.total)}</td><td>${fmt(r.success)}</td><td style="color:var(--rd)">${fmt(r.fail)}</td><td><span class="tag ${r.rate>=95?'ok':r.rate>=80?'warn':'err'}">${r.rate}%</span></td><td>¥${fmt(r.cost)}</td></tr>`).join('')}
+</tbody></table></div></div>
+<div class="cg cg3">
+<div class="c"><h3><span class="ch">🗺️ 省份分布</span></h3><div class="chart-box"><canvas id="chartProv"></canvas></div></div>
+<div class="c"><h3><span class="ch">❌ 错误码分布</span></h3><div class="chart-box"><canvas id="chartErr"></canvas></div></div>
+<div class="c"><h3><span class="ch">✍️ 签名统计</span></h3><div class="chart-box"><canvas id="chartSign"></canvas></div></div>
+</div>`;
+setTimeout(()=>{
+drawLineChart('chartTrend',['05/14','05/15','05/16','05/17','05/18','05/19','05/20'],[180000,210000,195000,230000,220000,250000,242000],'#059669');
+drawPieChart('chartProv',{'广东':22,'浙江':15,'江苏':12,'北京':10,'上海':8,'山东':7,'其他':26},['#1e40af','#2563eb','#3b82f6','#60a5fa','#93c5fd','#bfdbfe','#e2e8f0']);
+drawPieChart('chartErr',{'DELIVRD':92,'UNDELIV':4,'EXPIRED':2,'REJECTD':1,'其他':1},['#059669','#dc2626','#ea580c','#7c3aed','#e2e8f0']);
+drawPieChart('chartSign',{'【蓝颂科技】':55,'【智联电商】':25,'【XX银行】':15,'其他':5},['#1e40af','#059669','#ea580c','#e2e8f0']);
+},100);
+}
+function genReportData(){
+const accounts=['河南蓝颂科技','短信营销部','智联电商平台','某银行通知服务'];
+const data=[];
+for(let d=0;d<6;d++){
+const acc=accounts[rand(0,3)];
+const total=rand(50000,500000);
+const rate=rand(90,99);
+const success=Math.floor(total*rate/100);
+const fail=total-success;
+data.push({date:`2026-05-${15+d}`,account:acc,total,success,fail,rate,cost:Math.floor(total*0.035)});
+}
+return data;
+}
+
+// ==================== MONITORING ====================
+function renderMonitor(ct){
+const alerts=load('alertRules',[]);
+ct.innerHTML=`
+<div class="stat-inline">
+<div class="si"><div class="v gn">${rand(96,99)}%</div><div class="lb">整体成功率</div></div>
+<div class="si"><div class="v bl">${rand(80,120)}ms</div><div class="lb">平均处理延迟</div></div>
+<div class="si"><div class="v or">${rand(3000,8000)}</div><div class="lb">队列待处理</div></div>
+<div class="si"><div class="v">${rand(15,30)}</div><div class="lb">活跃连接数</div></div>
+</div>
+<div class="c"><h3><span class="ch">⚡ 实时监控面板</span></h3><div class="chart-box"><canvas id="chartMon"></canvas></div></div>
+<div class="c"><h3><span class="ch">🔔 告警规则</span><button class="btn btn-pri btn-sm" onclick="addAlertRule()">+ 新增规则</button></h3>
+<div class="tw"><table><thead><tr><th>ID</th><th>规则名称</th><th>对象</th><th>指标</th><th>阈值</th><th>级别</th><th>动作</th><th>状态</th><th>操作</th></tr></thead><tbody>
+${alerts.map(a=>`<tr><td>${a.id}</td><td><b>${a.name}</b></td><td>${a.target}</td><td>${a.metric}</td><td>${a.threshold}</td><td><span class="b ${a.level==='紧急'?'b5':a.level==='重要'?'b3':'b4'}">${a.level}</span></td><td>${a.action==='auto_switch'?'自动切换':'通知'}</td><td><span class="tag ${a.status===1?'ok':'err'}">${a.status===1?'启用':'停用'}</span></td><td><button class="btn btn-ghost btn-sm" onclick="toggleAlert(${a.id})">${a.status===1?'停用':'启用'}</button><button class="btn btn-ghost btn-sm btn-danger" onclick="deleteItem('alertRules',${a.id})">删除</button></td></tr>`).join('')}
+</tbody></table></div></div>
+<div class="c"><h3><span class="ch">🔄 通道自动切换演示</span></h3>
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0">
+<div style="text-align:center;padding:12px 16px;background:#f0fdf4;border-radius:8px;border:2px solid #bbf7d0"><b>移动主通道-1</b><br><span class="tag ok">正常</span></div><span>→</span>
+<div style="text-align:center;padding:12px 16px;background:#fff7ed;border-radius:8px;border:2px solid #fed7aa"><b>检测异常</b><br><span class="tag warn">成功率&lt;90%</span></div><span>→</span>
+<div style="text-align:center;padding:12px 16px;background:#fee2e2;border-radius:8px;border:2px solid #fecaca"><b>自动下架</b><br><span class="tag err">已切换</span></div><span>→</span>
+<div style="text-align:center;padding:12px 16px;background:#dbeafe;border-radius:8px;border:2px solid #bfdbfe"><b>移动备用通道</b><br><span class="tag ok">已接管</span></div>
+</div>
+<div style="font-size:12px;color:var(--tx2);margin-top:8px">⚠ 监控异常自动触发通道切换，备用通道无缝接管，业务不受影响</div>
+</div>`;
+setTimeout(()=>{
+drawLineChart('chartMon',['18:00','18:10','18:20','18:30','18:40','18:50','19:00'],[98.5,99.2,98.8,95.3,96.1,98.9,99.5],'#dc2626');
+},100);
+}
+function addAlertRule(){
+openModal('新增告警规则',`
+<div class="fr"><div class="fg"><label>规则名称</label><input class="fi" id="f-name"></div><div class="fg"><label>类型</label><select class="fi" id="f-type"><option value="channel">通道</option><option value="account">账号</option><option value="queue">队列</option></select></div></div>
+<div class="fr"><div class="fg"><label>监控对象</label><input class="fi" id="f-target" placeholder="全部通道"></div><div class="fg"><label>指标</label><select class="fi" id="f-metric"><option>success_rate</option><option>report_delay</option><option>backlog</option><option>balance</option></select></div></div>
+<div class="fr"><div class="fg"><label>阈值</label><input class="fi" id="f-threshold" placeholder="<90%"></div><div class="fg"><label>级别</label><select class="fi" id="f-level"><option>一般</option><option>重要</option><option>紧急</option></select></div></div>
+<div class="fg"><label>动作</label><select class="fi" id="f-action"><option value="notify">通知</option><option value="auto_switch">自动切换</option></select></div>
+`,()=>{
+const ar=load('alertRules',[]);
+ar.push({id:Math.max(...ar.map(a=>a.id),0)+1,name:$('#f-name').value,type:$('#f-type').value,target:$('#f-target').value,metric:$('#f-metric').value,threshold:$('#f-threshold').value,level:$('#f-level').value,action:$('#f-action').value,status:1});
+save('alertRules',ar);render();toast('告警规则创建成功');
+});
+}
+function toggleAlert(id){
+const ar=load('alertRules',[]);const idx=ar.findIndex(x=>x.id===id);
+ar[idx].status=ar[idx].status===1?0:1;save('alertRules',ar);render();
+toast(ar[idx].status===1?'已启用告警规则':'已停用告警规则');
+}
+
+// ==================== SYSTEM ====================
+function renderSystem(ct){
+const roles=load('roles',[]);
+const admins=load('admins',[]);
+ct.innerHTML=`
+<div class="tabs"><button class="tab-btn active" onclick="switchSysTab('admins',this)">管理员管理</button><button class="tab-btn" onclick="switchSysTab('roles',this)">角色权限</button></div>
+<div id="sysContent"></div>`;
+renderSysTab('admins');
+}
+function switchSysTab(tab,btn){
+$$('.tabs .tab-btn').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+renderSysTab(tab);
+}
+function renderSysTab(tab){
+const el=$('#sysContent');if(!el)return;
+if(tab==='admins'){
+const admins=load('admins',[]);
+el.innerHTML=`
+<div style="margin-bottom:14px"><button class="btn btn-pri btn-sm" onclick="addAdmin()">+ 添加管理员</button></div>
+<div class="tw"><table><thead><tr><th>ID</th><th>用户名</th><th>角色</th><th>手机号</th><th>状态</th><th>创建日期</th><th>操作</th></tr></thead><tbody>
+${admins.map(a=>`<tr><td>${a.id}</td><td><b>${a.username}</b></td><td>${a.role}</td><td>${a.phone}</td><td><span class="tag ${a.status===1?'ok':'err'}">${a.status===1?'启用':'停用'}</span></td><td>${a.created}</td><td><button class="btn btn-ghost btn-sm" onclick="toggleAdmin(${a.id})">${a.status===1?'停用':'启用'}</button><button class="btn btn-ghost btn-sm btn-danger" onclick="deleteItem('admins',${a.id})">删除</button></td></tr>`).join('')}
+</tbody></table></div>`;
+}else{
+const roles=load('roles',[]);
+el.innerHTML=`
+<div style="margin-bottom:14px"><button class="btn btn-pri btn-sm" onclick="addRole()">+ 添加角色</button></div>
+${roles.map(r=>`<div class="c"><h3><span class="ch">👔 ${r.name}</span><span style="font-size:12px;color:var(--tx3)">${r.users}个用户</span></h3>
+<p style="font-size:12px;color:var(--tx2)">权限：${r.permissions.includes('all')?'<span class="b b1">全部权限</span>':r.permissions.map(p=>`<span class="b b2">${p}</span>`).join(' ')}</p>
+<button class="btn btn-ghost btn-sm btn-danger" style="margin-top:8px" onclick="deleteItem('roles',${r.id})">删除角色</button></div>`).join('')}`;
+}
+}
+function addAdmin(){
+const roles=load('roles',[]);
+openModal('添加管理员',`
+<div class="fr"><div class="fg"><label>用户名</label><input class="fi" id="f-username"></div><div class="fg"><label>手机号</label><input class="fi" id="f-phone"></div></div>
+<div class="fg"><label>角色</label><select class="fi" id="f-role">${roles.map(r=>`<option value="${r.name}">${r.name}</option>`).join('')}</select></div>
+`,()=>{
+const ad=load('admins',[]);
+ad.push({id:Math.max(...ad.map(a=>a.id),0)+1,username:$('#f-username').value,role:$('#f-role').value,phone:$('#f-phone').value,status:1,created:new Date().toISOString().slice(0,10)});
+save('admins',ad);render();toast('管理员创建成功');
+});
+}
+function addRole(){
+openModal('添加角色',`
+<div class="fg"><label>角色名称</label><input class="fi" id="f-name"></div>
+<div class="fg"><label>权限(多选)</label><select class="fi" id="f-perms" multiple style="height:120px">
+<option value="all">全部权限</option><option value="customer">客户管理</option><option value="channel">通道管理</option><option value="interface">接口管理</option><option value="resource">资源库</option><option value="report">报表统计</option><option value="monitor">监控告警</option><option value="system">系统设置</option>
+</select></div>
+`,()=>{
+const rs=load('roles',[]);
+rs.push({id:Math.max(...rs.map(r=>r.id),0)+1,name:$('#f-name').value,permissions:Array.from($('#f-perms').selectedOptions).map(o=>o.value),users:0});
+save('roles',rs);render();toast('角色创建成功');
+});
+}
+function toggleAdmin(id){
+const ad=load('admins',[]);const idx=ad.findIndex(x=>x.id===id);
+ad[idx].status=ad[idx].status===1?0:1;save('admins',ad);render();
+toast(ad[idx].status===1?'管理员已启用':'管理员已停用');
+}
+
+// ==================== CHARTS ====================
+function drawLineChart(canvasId,labels,data,color){
+const c=document.getElementById(canvasId);if(!c)return;
+const ctx=c.getContext('2d');c.width=c.parentElement.clientWidth;c.height=240;
+const W=c.width,H=c.height,pad=40,plotW=W-pad*2,plotH=H-pad*2;
+const max=Math.max(...data)*1.15,min=0;
+ctx.clearRect(0,0,W,H);
+// grid
+ctx.strokeStyle='#e2e8f0';ctx.lineWidth=1;
+for(let i=0;i<5;i++){const y=pad+plotH*i/4;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke()}
+// line
+ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.beginPath();
+data.forEach((v,i)=>{const x=pad+plotW*i/(data.length-1);const y=pad+plotH*(1-(v-min)/(max-min));i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});
+ctx.stroke();
+// dots & labels
+ctx.fillStyle=color;
+data.forEach((v,i)=>{const x=pad+plotW*i/(data.length-1);const y=pad+plotH*(1-(v-min)/(max-min));ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill()});
+ctx.fillStyle='#334155';ctx.font='11px sans-serif';ctx.textAlign='center';
+labels.forEach((l,i)=>{ctx.fillText(l,pad+plotW*i/(labels.length-1),H-8)});
+}
+function drawPieChart(canvasId,data,colors){
+const c=document.getElementById(canvasId);if(!c)return;
+const ctx=c.getContext('2d');c.width=c.parentElement.clientWidth;c.height=240;
+const W=c.width,H=c.height,cx=W/2-10,cy=H/2,r=Math.min(cx,cy)-20;
+ctx.clearRect(0,0,W,H);
+const total=Object.values(data).reduce((s,v)=>s+v,0);
+let angle=-Math.PI/2;
+const entries=Object.entries(data);
+entries.forEach(([label,value],i)=>{
+const slice=value/total*Math.PI*2;
+ctx.fillStyle=colors[i%colors.length];ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,angle,angle+slice);ctx.closePath();ctx.fill();
+angle+=slice;
+});
+// legend
+ctx.font='11px sans-serif';const lx=W-110;
+entries.forEach(([label,value],i)=>{
+const y=30+i*22;
+ctx.fillStyle=colors[i%colors.length];ctx.fillRect(lx,y-8,12,12);
+ctx.fillStyle='#334155';ctx.textAlign='left';ctx.fillText(`${label} (${(value/total*100).toFixed(0)}%)`,lx+16,y+3);
+});
+}
+
+// ==================== INIT ====================
+function doLogout(){if(confirm('确认退出登录？')){toast('已退出');setTimeout(()=>location.reload(),500)}}
+// Init nav click handlers
+document.querySelectorAll('.sb-nav a').forEach(a=>{a.addEventListener('click',function(e){e.preventDefault();navTo(this.dataset.page)})});
+// Start
+render();
+</script>
+</body>
+</html>
